@@ -21,8 +21,8 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['jquery', 'core/modal_events', 'core/notification', 'core/modal_save_cancel'],
-    function($, ModalEvents, Notification, ModalSaveCancel) {
+define(['jquery', 'core/modal_events', 'core/notification', 'core/modal_save_cancel', 'core_form/changechecker'],
+    function($, ModalEvents, Notification, ModalSaveCancel, FormChangeChecker) {
 
     var t = {
 
@@ -52,9 +52,7 @@ define(['jquery', 'core/modal_events', 'core/notification', 'core/modal_save_can
                     modal.getRoot().on(ModalEvents.save, function(e) {
                         e.preventDefault();
                         submitResponsesButton.removeAttr('disabled');
-                        if (typeof M.core_formchangechecker !== 'undefined') {
-                            M.core_formchangechecker.set_form_submitted();
-                        }
+                        FormChangeChecker.markFormSubmitted(responseForm[0]);
                         responseForm.submit();
                     });
                     modal.getRoot().on(ModalEvents.hidden, function() {
