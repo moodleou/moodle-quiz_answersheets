@@ -51,38 +51,19 @@ class quiz_answersheets_report extends attempts_report {
 
         // Hack so we can get this in the form initialisation code.
         $quiz->cmobject = $cm;
-        [$currentgroup, $studentsjoins, $groupstudentsjoins, $allowedjoins] =
+        [$currentgroup, $studentsjoins, $groupstudentsjoins] =
                 $this->init('answersheets', '\quiz_answersheets\report_settings_form', $quiz, $cm, $course);
 
         if ($bulkinstructions || $bulkscript) {
             require_capability('quiz/answersheets:bulkdownload', $this->context);
         }
 
-        $options = new report_display_options('answersheets', $quiz, $cm, $course);
-
-        if ($fromform = $this->form->get_data()) {
-            $options->process_settings_from_form($fromform);
-        } else {
-            $options->process_settings_from_params();
-        }
+        [$options, $table, $allowedjoins] = $this->setup_report_data($quiz, $cm, $course);
 
         $this->form->set_data($options->get_initial_form_data());
 
-        // Load the required questions.
-        $questions = quiz_report_get_significant_questions($quiz);
-
         // Prepare for downloading, if applicable.
         $courseshortname = format_string($course->shortname, true, ['context' => context_course::instance($course->id)]);
-        $table = new report_table(
-            $quiz,
-            $this->context,
-            $this->qmsubselect,
-            $options,
-            $groupstudentsjoins,
-            $studentsjoins,
-            $questions,
-            $options->get_url()
-        );
         $filename = quiz_report_download_filename(
             get_string('answersheetsfilename', 'quiz_answersheets'),
             $courseshortname,
@@ -111,12 +92,6 @@ class quiz_answersheets_report extends attempts_report {
                            $studentsjoins->joins
                      WHERE $studentsjoins->wheres";
             $hasstudents = $DB->record_exists_sql($sql, $studentsjoins->params);
-        }
-        if ($options->attempts == self::ALL_WITH) {
-            // This option is only available to users who can access all groups in
-            // groups mode, so setting allowed to empty (which means all quiz attempts
-            // are accessible, is not a security problem.
-            $allowedjoins = new \core\dml\sql_join();
         }
 
         $this->process_actions($quiz, $cm, $currentgroup, $groupstudentsjoins, $allowedjoins, $options->get_url());
@@ -196,7 +171,8 @@ class quiz_answersheets_report extends attempts_report {
                 if (!$table->is_downloading()) {
                     $this->form->display();
                 }
-                $table->out($options->pagesize, true);
+                // From Moodle 5.3 the report navigation bar has its own initials filter.
+                $table->out($options->pagesize, !method_exists($this, 'print_action_bar'));
 
                 if (!$table->is_downloading() && has_capability('quiz/answersheets:bulkdownload', $this->context)) {
                     echo $renderer->bulk_download_link($options);
@@ -205,6 +181,66 @@ class quiz_answersheets_report extends attempts_report {
         }
 
         return true;
+    }
+
+    /**
+     * Set up the report options, table and allowed joins.
+     *
+     * Also called by the mod_quiz_get_users_in_report web service from Moodle 5.3, where $this->form is null.
+     * No #[\Override]: the parent method only exists from Moodle 5.3, and the attribute is a fatal error before that.
+     *
+     * @param stdClass $quiz the quiz settings.
+     * @param cm_info $cm the course-module settings for the quiz.
+     * @param stdClass $course the course settings.
+     * @param context|null $context the quiz context, if not already set.
+     * @return array [report_display_options $options, report_table $table, \core\dml\sql_join $allowedjoins].
+     */
+    public function setup_report_data(stdClass $quiz, cm_info $cm, stdClass $course, ?context $context = null): array {
+        if (!is_null($context)) {
+            $this->context = $context;
+        }
+
+        $options = new report_display_options('answersheets', $quiz, $cm, $course);
+        if (!is_null($this->form)) {
+            if ($fromform = $this->form->get_data()) {
+                $options->process_settings_from_form($fromform);
+            } else {
+                $options->process_settings_from_params();
+            }
+        }
+
+        [, $studentsjoins, $groupstudentsjoins, $allowedjoins] = $this->get_students_joins($cm, $course);
+        if ($options->attempts == self::ALL_WITH) {
+            // This option is only available to users who can access all groups in
+            // groups mode, so setting allowed to empty (which means all quiz attempts
+            // are accessible, is not a security problem.
+            $allowedjoins = new \core\dml\sql_join();
+        }
+
+        $table = new report_table(
+            $quiz,
+            $this->context,
+            $this->qmsubselect,
+            $options,
+            $groupstudentsjoins,
+            $studentsjoins,
+            quiz_report_get_significant_questions($quiz),
+            $options->get_url()
+        );
+
+        return [$options, $table, $allowedjoins];
+    }
+
+    /**
+     * Check the user can access this report.
+     *
+     * Called by the mod_quiz_get_users_in_report web service from Moodle 5.3.
+     * No #[\Override]: the parent method only exists from Moodle 5.3, and the attribute is a fatal error before that.
+     *
+     * @param context $context the quiz context.
+     */
+    public function has_permission(context $context): void {
+        require_capability('quiz/answersheets:view', $context);
     }
 
     #[\Override]

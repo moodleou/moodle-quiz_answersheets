@@ -61,6 +61,10 @@ $messages = $accessmanager->prevent_access();
 $url = new moodle_url('/mod/quiz/report/answersheets/submitresponses.php', ['attempt' => $attemptid]);
 $PAGE->set_url($url);
 $PAGE->set_pagelayout('popup');
+if (method_exists($PAGE, 'set_show_navigation_footer')) {
+    // Moodle 5.3+: no linear course navigation footer on this page.
+    $PAGE->set_show_navigation_footer(false);
+}
 
 // Get the list of questions needed.
 $slots = $attemptobj->get_slots();

@@ -47,6 +47,10 @@ $PAGE->set_url(new moodle_url('/mod/quiz/report/answersheets/edit_attachment.php
     'slot' => $slot,
     'returnurl' => $returnurl,
 ]));
+if (method_exists($PAGE, 'set_show_navigation_footer')) {
+    // Moodle 5.3+: no linear course navigation footer on this page.
+    $PAGE->set_show_navigation_footer(false);
+}
 $qa = $attemptobj->get_question_attempt($slot);
 $currentquestion = $qa->get_question();
 $displayoption = $attemptobj->get_display_options(true);

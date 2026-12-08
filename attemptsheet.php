@@ -99,6 +99,10 @@ utils::create_events(
 
 $PAGE->set_url($url);
 $PAGE->set_pagelayout('popup');
+if (method_exists($PAGE, 'set_show_navigation_footer')) {
+    // Moodle 5.3+: no linear course navigation footer on this page.
+    $PAGE->set_show_navigation_footer(false);
+}
 $PAGE->set_title($pagetitle);
 
 utils::set_page_navigation($pagenav);

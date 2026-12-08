@@ -47,23 +47,23 @@ use user_picture;
  */
 class utils {
     /** @var string Attempt sheet created */
-    const ATTEMPT_SHEET_CREATED = 'attempt_created';
+    public const ATTEMPT_SHEET_CREATED = 'attempt_created';
     /** @var string Attempt sheet printed */
-    const ATTEMPT_SHEET_PRINTED = 'attempt_printed';
+    public const ATTEMPT_SHEET_PRINTED = 'attempt_printed';
     /** @var string Attempt sheet viewed */
-    const ATTEMPT_SHEET_VIEWED = 'attempt_viewed';
+    public const ATTEMPT_SHEET_VIEWED = 'attempt_viewed';
     /** @var string Right answer sheet printed */
-    const RIGHT_ANSWER_SHEET_PRINTED = 'right_answer_printed';
+    public const RIGHT_ANSWER_SHEET_PRINTED = 'right_answer_printed';
     /** @var string Right answer sheet viewed */
-    const RIGHT_ANSWER_SHEET_VIEWED = 'right_answer_viewed';
+    public const RIGHT_ANSWER_SHEET_VIEWED = 'right_answer_viewed';
     /** @var string Responses submitted */
-    const RESPONSES_SUBMITTED = 'responses_submitted';
+    public const RESPONSES_SUBMITTED = 'responses_submitted';
     /** @var string Example tutor */
-    const EXAMPLE_TUTOR = 'example tutor';
+    public const EXAMPLE_TUTOR = 'example tutor';
     /** @var string Example student */
-    const EXAMPLE_STUDENT = 'example student';
+    public const EXAMPLE_STUDENT = 'example student';
     /** @var string[] Supported question types for new combine feedback. */
-    const COMBINED_FEEDBACK_QTYPES = [
+    public const COMBINED_FEEDBACK_QTYPES = [
         'oumultiresponse',
         'match',
         'multichoice',
@@ -162,10 +162,12 @@ class utils {
 
         $grade = quiz_rescale_grade($attempt->sumgrades, $quiz, false);
 
-        if ($options->marks >= question_display_options::MARK_AND_MAX && quiz_has_grades($quiz)) {
-            if ($attempt->state != quiz_attempt::FINISHED) { // @codingStandardsIgnoreLine
-                // Cannot display grade.
-            } else if (is_null($grade)) {
+        // Grades can only be displayed for finished attempts.
+        if (
+            $options->marks >= question_display_options::MARK_AND_MAX && quiz_has_grades($quiz) &&
+            $attempt->state == quiz_attempt::FINISHED
+        ) {
+            if (is_null($grade)) {
                 $sumdata['grade'] = [
                         'title' => get_string('gradenoun'),
                         'content' => quiz_format_grade($quiz, $grade),

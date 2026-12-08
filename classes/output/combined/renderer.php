@@ -155,12 +155,15 @@ class qtype_combined_override_renderer extends \qtype_combined_renderer {
     }
 }
 
+// This file holds several renderer classes.
+// phpcs:disable PSR1.Classes.ClassDeclaration.MultipleClasses
+
 /**
  * Class qtype_oumultiresponse_embedded_override_renderer
  *
  * @package quiz_answersheets\output\combined
  */
-class qtype_oumultiresponse_embedded_override_renderer extends \qtype_oumultiresponse_embedded_renderer { // phpcs:ignore PSR1.Classes.ClassDeclaration.MultipleClasses
+class qtype_oumultiresponse_embedded_override_renderer extends \qtype_oumultiresponse_embedded_renderer {
     /**
      * The code was copied from question/type/oumultiresponse/combinable/renderer.php, with modifications.
      *
@@ -260,7 +263,7 @@ class qtype_oumultiresponse_embedded_override_renderer extends \qtype_oumultires
  *
  * @package quiz_answersheets\output\combined
  */
-class qtype_combined_gapselect_embedded_override_renderer extends \qtype_combined_gapselect_embedded_renderer { // phpcs:ignore PSR1.Classes.ClassDeclaration.MultipleClasses
+class qtype_combined_gapselect_embedded_override_renderer extends \qtype_combined_gapselect_embedded_renderer {
     /**
      * Render the sub question.
      *
