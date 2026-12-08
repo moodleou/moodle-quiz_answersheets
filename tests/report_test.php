@@ -33,6 +33,13 @@ namespace quiz_answersheets;
  * @covers \quiz_answersheets\utils::get_question_instruction
  */
 final class report_test extends \advanced_testcase {
+    #[\Override]
+    public static function setUpBeforeClass(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/question/engine/lib.php');
+        parent::setUpBeforeClass();
+    }
+
     /**
      * Test get_question_instruction function.
      *

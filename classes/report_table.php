@@ -47,7 +47,7 @@ class report_table extends attempts_report_table {
     protected $userdetails = [];
 
     /** @var string Dash value for table cell */
-    const DASH_VALUE = '-';
+    public const DASH_VALUE = '-';
 
     /**
      * Constructor.

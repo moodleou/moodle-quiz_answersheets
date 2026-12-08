@@ -1,6 +1,16 @@
 # Change log for the Export quiz attempts report
 
 
+## Changes in 1.8
+
+* This version works with Moodle 5.3.
+* The report keeps its group selector in Moodle 5.3, and gains the new user search and initials filter.
+* The answer sheet pages no longer show the Moodle 5.3 course navigation footer.
+* Feedback, answers and highlighted rows stay readable in Boost's dark colour mode.
+* The web services use the namespaced core_external classes.
+* CI updated to test against Moodle 5.2 and 5.3.
+
+
 ## Changes in 1.7
 
 * Added the ability to edit essay question attachment files after a quiz attempt has closed.

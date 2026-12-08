@@ -24,12 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2026070700;
-$plugin->requires  = 2025100600; // Requires Moodle 5.1.0.
+$plugin->version   = 2026120700;
+$plugin->requires  = 2026042000; // Requires Moodle 5.2.0.
 $plugin->cron      = 0;
 $plugin->component = 'quiz_answersheets';
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = 'v1.7 for Moodle 5.2+';
-$plugin->supported = [501, 502];
+$plugin->release   = 'v1.8 for Moodle 5.3+';
+$plugin->supported = [502, 503];
 
 $plugin->outestssufficient = true;
